@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lifepie — 서로의 인생에서 몇 퍼센트나 함께했을까?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F4EEFF;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(160, 140, 200, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 0.2rem;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+        }
+
+        h1 {
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            letter-spacing: 1px;
+        }
+
+        h1 .life {
+            color: #4A3F6B;
+        }
+
+        h1 .pie {
+            color: #B49AE0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7C6F9B;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .section-label {
+            font-weight: 600;
+            color: #5A4E7A;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .met-date-section {
+            background: #F9F5FF;
+            border: 2px solid #E8DEFF;
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section {
+            margin-bottom: 1.5rem;
+        }
+
+        .person-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .person-row input[type="text"] {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .person-row input[type="date"] {
+            flex: 1.2;
+            min-width: 0;
+        }
+
+        input[type="text"],
+        input[type="date"] {
+            padding: 0.75rem 1rem;
+            border: 2px solid #E0D6F0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            width: 100%;
+            color: #3D3456;
+            background: white;
+        }
+
+        input::placeholder {
+            color: #B8AECC;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #B49AE0;
+            box-shadow: 0 0 0 3px rgba(180, 154, 224, 0.15);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-add {
+            background: #EDE5FF;
+            color: #6B5B8A;
+            width: 100%;
+            padding: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-add:hover {
+            background: #E0D6F0;
+        }
+
+        .btn-remove {
+            background: #FFE0E6;
+            color: #D4536A;
+            padding: 0.75rem 0.9rem;
+            flex-shrink: 0;
+            border-radius: 10px;
+        }
+
+        .btn-remove:hover {
+            background: #FFD0D8;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #C5B5FF 0%, #F0B5D0 100%);
+            color: white;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            border-radius: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate:hover {
+            opacity: 0.9;
+        }
+
+        .person-count {
+            text-align: center;
+            color: #B8AECC;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+
+        .error {
+            color: #D4536A;
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .results {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-title {
+            text-align: center;
+            color: #4A3F6B;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .result-card {
+            background: white;
+            border: 2px solid #F0EBFF;
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transition: border-color 0.2s;
+        }
+
+        .result-card:hover {
+            border-color: #D4C6F0;
+        }
+
+        .pie-chart {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 2px 12px rgba(180, 154, 224, 0.2);
+        }
+
+        .pie-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #4A3F6B;
+            background: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .result-name {
+            font-weight: 700;
+            color: #3D3456;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .result-detail {
+            color: #8A7EA8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .person-row {
+                flex-wrap: wrap;
+            }
+
+            .person-row input[type="text"],
+            .person-row input[type="date"] {
+                flex: 1 1 40%;
+            }
+
+            .pie-chart {
+                width: 80px;
+                height: 80px;
+            }
+
+            .pie-center {
+                width: 48px;
+                height: 48px;
+                font-size: 0.9rem;
+            }
+
+            .result-card {
+                gap: 1rem;
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">🥧</div>
+        </div>
+        <h1><span class="life">life</span><span class="pie">pie</span></h1>
+        <p class="subtitle">서로의 인생에서 몇 퍼센트나 함께했을까?</p>
+
+        <div class="met-date-section">
+            <div class="section-label">처음 만난 날짜</div>
+            <input type="date" id="metDate">
+        </div>
+
+        <div class="section">
+            <div class="section-label">이름과 생년월일</div>
+            <div id="peopleList"></div>
+            <div class="person-count" id="personCount">2 / 10명</div>
+            <button class="btn btn-add" id="addBtn" onclick="addPerson()">+ 사람 추가</button>
+        </div>
+
+        <button class="btn btn-calculate" onclick="calculate()">계산하기</button>
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="results-title">결과</div>
+            <div id="resultsList"></div>
+        </div>
+    </div>
+
+    <script>
+        const PIE_COLORS = [
+            { fill: '#C5B5FF', bg: '#F0EBFF' },
+            { fill: '#F0B5D0', bg: '#FFF0F6' },
+            { fill: '#A5D8FF', bg: '#E8F4FF' },
+            { fill: '#B5E8C3', bg: '#EDFAF1' },
+            { fill: '#FFD6A5', bg: '#FFF5E8' },
+            { fill: '#FFA5B5', bg: '#FFF0F2' },
+            { fill: '#A5C8FF', bg: '#ECF2FF' },
+            { fill: '#D5B5FF', bg: '#F5EEFF' },
+            { fill: '#FFB5E0', bg: '#FFF0F8' },
+            { fill: '#B5DDD8', bg: '#ECFAF7' },
+        ];
+
+        let personCount = 0;
+
+        function addPerson(name, birthday) {
+            if (personCount >= 10) return;
+            personCount++;
+
+            const list = document.getElementById('peopleList');
+            const row = document.createElement('div');
+            row.className = 'person-row';
+            row.innerHTML =
+                '<input type="text" placeholder="이름"' + (name ? ' value="' + name + '"' : '') + '>' +
+                '<input type="date"' + (birthday ? ' value="' + birthday + '"' : '') + '>' +
+                (personCount > 2 ? '<button class="btn btn-remove" onclick="removePerson(this)">✕</button>' : '');
+            list.appendChild(row);
+            updateCount();
+        }
+
+        function removePerson(btn) {
+            btn.parentElement.remove();
+            personCount--;
+            updateCount();
+        }
+
+        function updateCount() {
+            document.getElementById('personCount').textContent = personCount + ' / 10명';
+            document.getElementById('addBtn').style.display = personCount >= 10 ? 'none' : 'block';
+        }
+
+        function calculate() {
+            var errorEl = document.getElementById('error');
+            errorEl.textContent = '';
+
+            var metDateStr = document.getElementById('metDate').value;
+            if (!metDateStr) {
+                errorEl.textContent = '처음 만난 날짜를 입력해주세요.';
+                return;
+            }
+
+            var metDate = new Date(metDateStr + 'T00:00:00');
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (metDate > today) {
+                errorEl.textContent = '만난 날짜는 오늘 이전이어야 합니다.';
+                return;
+            }
+
+            var rows = document.querySelectorAll('.person-row');
+            var results = [];
+
+            for (var i = 0; i < rows.length; i++) {
+                var inputs = rows[i].querySelectorAll('input');
+                var name = inputs[0].value.trim();
+                var birthdayStr = inputs[1].value;
+
+                if (!name || !birthdayStr) {
+                    errorEl.textContent = '모든 이름과 생년월일을 입력해주세요.';
+                    return;
+                }
+
+                var birthday = new Date(birthdayStr + 'T00:00:00');
+
+                if (birthday > today) {
+                    errorEl.textContent = name + '의 생년월일이 미래입니다.';
+                    return;
+                }
+
+                if (birthday > metDate) {
+                    errorEl.textContent = name + '의 생년월일이 만난 날짜보다 이후입니다.';
+                    return;
+                }
+
+                var totalDays = Math.floor((today - birthday) / (1000 * 60 * 60 * 24));
+                var togetherDays = Math.floor((today - metDate) / (1000 * 60 * 60 * 24));
+                var percent = (togetherDays / totalDays) * 100;
+
+                results.push({ name: name, totalDays: totalDays, togetherDays: togetherDays, percent: percent });
+            }
+
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            var container = document.getElementById('results');
+            var list = document.getElementById('resultsList');
+            list.innerHTML = '';
+
+            for (var i = 0; i < results.length; i++) {
+                var r = results[i];
+                var color = PIE_COLORS[i % PIE_COLORS.length];
+                var pct = Math.min(r.percent, 100);
+
+                var card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML =
+                    '<div class="pie-chart" style="background: conic-gradient(' + color.fill + ' 0% ' + pct + '%, ' + color.bg + ' ' + pct + '% 100%);">' +
+                        '<div class="pie-center">' + r.percent.toFixed(2) + '%</div>' +
+                    '</div>' +
+                    '<div class="result-info">' +
+                        '<div class="result-name">' + r.name + '</div>' +
+                        '<div class="result-detail">살아온 ' + r.totalDays.toLocaleString() + '일 중 ' + r.togetherDays.toLocaleString() + '일을 함께</div>' +
+                    '</div>';
+                list.appendChild(card);
+            }
+
+            container.classList.add('show');
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        addPerson();
+        addPerson();
+    </script>
+</body>
+</html>
