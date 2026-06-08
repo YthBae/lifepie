@@ -93,18 +93,17 @@
             margin-bottom: 0.5rem;
         }
 
-        .person-row input[type="text"] {
+        .person-row .name-input {
             flex: 1;
             min-width: 0;
         }
 
-        .person-row input[type="date"] {
+        .person-row .date-input {
             flex: 1.2;
             min-width: 0;
         }
 
-        input[type="text"],
-        input[type="date"] {
+        input[type="text"] {
             padding: 0.75rem 1rem;
             border: 2px solid #E0D6F0;
             border-radius: 12px;
@@ -123,6 +122,10 @@
             outline: none;
             border-color: #B49AE0;
             box-shadow: 0 0 0 3px rgba(180, 154, 224, 0.15);
+        }
+
+        input.date-input.invalid {
+            border-color: #E8A0B0;
         }
 
         .btn {
@@ -284,8 +287,8 @@
                 flex-wrap: wrap;
             }
 
-            .person-row input[type="text"],
-            .person-row input[type="date"] {
+            .person-row .name-input,
+            .person-row .date-input {
                 flex: 1 1 40%;
             }
 
@@ -317,7 +320,7 @@
 
         <div class="met-date-section">
             <div class="section-label">처음 만난 날짜</div>
-            <input type="date" id="metDate">
+            <input type="text" inputmode="numeric" class="date-input" id="metDate" placeholder="YYYY.MM.DD" maxlength="10">
         </div>
 
         <div class="section">
@@ -337,7 +340,7 @@
     </div>
 
     <script>
-        const PIE_COLORS = [
+        var PIE_COLORS = [
             { fill: '#C5B5FF', bg: '#F0EBFF' },
             { fill: '#F0B5D0', bg: '#FFF0F6' },
             { fill: '#A5D8FF', bg: '#E8F4FF' },
@@ -350,20 +353,58 @@
             { fill: '#B5DDD8', bg: '#ECFAF7' },
         ];
 
-        let personCount = 0;
+        var personCount = 0;
 
-        function addPerson(name, birthday) {
+        function formatDateInput(input) {
+            var raw = input.value.replace(/\D/g, '');
+            var formatted = '';
+            if (raw.length > 0) formatted = raw.substring(0, 4);
+            if (raw.length >= 5) formatted += '.' + raw.substring(4, 6);
+            if (raw.length >= 7) formatted += '.' + raw.substring(6, 8);
+            input.value = formatted;
+        }
+
+        function bindDateInput(input) {
+            input.addEventListener('input', function () {
+                formatDateInput(this);
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Backspace' && this.value.slice(-1) === '.') {
+                    e.preventDefault();
+                    this.value = this.value.slice(0, -1);
+                    formatDateInput(this);
+                }
+            });
+        }
+
+        function parseDateValue(str) {
+            var parts = str.split('.');
+            if (parts.length !== 3) return null;
+            var y = parseInt(parts[0], 10);
+            var m = parseInt(parts[1], 10);
+            var d = parseInt(parts[2], 10);
+            if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+            if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+            var date = new Date(y, m - 1, d);
+            if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+            return date;
+        }
+
+        bindDateInput(document.getElementById('metDate'));
+
+        function addPerson() {
             if (personCount >= 10) return;
             personCount++;
 
-            const list = document.getElementById('peopleList');
-            const row = document.createElement('div');
+            var list = document.getElementById('peopleList');
+            var row = document.createElement('div');
             row.className = 'person-row';
             row.innerHTML =
-                '<input type="text" placeholder="이름"' + (name ? ' value="' + name + '"' : '') + '>' +
-                '<input type="date"' + (birthday ? ' value="' + birthday + '"' : '') + '>' +
+                '<input type="text" class="name-input" placeholder="이름">' +
+                '<input type="text" inputmode="numeric" class="date-input" placeholder="YYYY.MM.DD" maxlength="10">' +
                 (personCount > 2 ? '<button class="btn btn-remove" onclick="removePerson(this)">✕</button>' : '');
             list.appendChild(row);
+            bindDateInput(row.querySelector('.date-input'));
             updateCount();
         }
 
@@ -382,17 +423,23 @@
             var errorEl = document.getElementById('error');
             errorEl.textContent = '';
 
-            var metDateStr = document.getElementById('metDate').value;
-            if (!metDateStr) {
-                errorEl.textContent = '처음 만난 날짜를 입력해주세요.';
+            document.querySelectorAll('.date-input').forEach(function (el) {
+                el.classList.remove('invalid');
+            });
+
+            var metDateInput = document.getElementById('metDate');
+            var metDate = parseDateValue(metDateInput.value);
+            if (!metDate) {
+                metDateInput.classList.add('invalid');
+                errorEl.textContent = '처음 만난 날짜를 올바르게 입력해주세요. (예: 2020.03.15)';
                 return;
             }
 
-            var metDate = new Date(metDateStr + 'T00:00:00');
             var today = new Date();
             today.setHours(0, 0, 0, 0);
 
             if (metDate > today) {
+                metDateInput.classList.add('invalid');
                 errorEl.textContent = '만난 날짜는 오늘 이전이어야 합니다.';
                 return;
             }
@@ -401,23 +448,30 @@
             var results = [];
 
             for (var i = 0; i < rows.length; i++) {
-                var inputs = rows[i].querySelectorAll('input');
-                var name = inputs[0].value.trim();
-                var birthdayStr = inputs[1].value;
+                var nameInput = rows[i].querySelector('.name-input');
+                var dateInput = rows[i].querySelector('.date-input');
+                var name = nameInput.value.trim();
+                var birthday = parseDateValue(dateInput.value);
 
-                if (!name || !birthdayStr) {
+                if (!name || !dateInput.value) {
                     errorEl.textContent = '모든 이름과 생년월일을 입력해주세요.';
                     return;
                 }
 
-                var birthday = new Date(birthdayStr + 'T00:00:00');
+                if (!birthday) {
+                    dateInput.classList.add('invalid');
+                    errorEl.textContent = name + '의 생년월일을 올바르게 입력해주세요. (예: 1995.07.20)';
+                    return;
+                }
 
                 if (birthday > today) {
+                    dateInput.classList.add('invalid');
                     errorEl.textContent = name + '의 생년월일이 미래입니다.';
                     return;
                 }
 
                 if (birthday > metDate) {
+                    dateInput.classList.add('invalid');
                     errorEl.textContent = name + '의 생년월일이 만난 날짜보다 이후입니다.';
                     return;
                 }
